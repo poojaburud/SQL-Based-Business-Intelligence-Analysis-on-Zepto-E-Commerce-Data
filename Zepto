@@ -1,0 +1,133 @@
+###Inventory analysis of zepto
+
+### count rows
+select count(*) from zepto_sales;
+
+### Structure of data
+select * from zepto_Sales;
+
+### NUllvalue
+select * from zepto_sales
+where category is null
+or
+name is null
+or 
+discountpercent is null
+or 
+availableQuantity is null
+or 
+discountedSellingPrice is null
+or 
+weightInGms is null
+or
+outOfStock  is null
+or
+quantity is null;
+
+## Product categorization
+select distinct category from zepto_sales
+order by category ;
+
+### Manipulation of Column(Add product_id)
+ALTER TABLE zepto_sales
+ADD COLUMN product_id INT PRIMARY KEY AUTO_INCREMENT;
+
+#### product in stock vs product out of stock
+select distinct outofstock, count( skucode)from zepto_Sales
+group by outofstock;
+
+### Multiple product names
+SELECT name, COUNT(skucode) as "Number of SKUs"
+FROM zepto_sales
+GROUP BY name
+HAVING count(skucode) > 1
+ORDER BY count(skucode) DESC;
+
+###Data Cleaning
+## product with price zero=0
+select mrp from zepto_sales
+where mrp=0  or discountedsellingprice=0;
+
+### convert paise into RS
+SET SQL_SAFE_UPDATES = 0;
+
+UPDATE zepto_sales
+SET mrp = mrp/100.0,
+discountedsellingprice = discountedsellingprice/100.0;
+
+###
+SELECT mrp,discountedsellingprice
+FROM zepto_sales
+ORDER BY mrp desc, discountedsellingprice desc;
+
+## Business problems 
+-- Q1. Find the top 10 best-value products based on the discount percentage. 
+-- Q2.What are the Products with High MRP but Out of Stock
+-- Q3.Calculate Estimated Revenue for each category
+-- Q4. Find all products where MRP is greater than ₹500 and discount is less than 10%.
+-- Q5. Identify the top 5 categories offering the highest average discount percentage.
+-- Q6. Find the price per gram for products above 100g and sort by best value.
+-- Q7.Group the products into categories like Low, Medium, Bulk.
+-- Q8.What is the Total Inventory Weight Per Category |
+
+## Q1. Find the top 10 best-value products based on the discount percentage. 
+select name,discountpercent from zepto_sales
+where discountpercent
+order by discountpercent desc
+limit 10;
+
+## Q2.What are the Products with High MRP but Out of Stock
+SELECT DISTINCT name, mrp
+FROM zepto_sales
+WHERE outofstock = 'TRUE' AND mrp > 300
+ORDER BY mrp DESC;
+
+## Q3.Calculate Estimated Revenue for each category
+SELECT  category, 
+    SUM(discountedSellingPrice * availablequantity) AS total_revenue
+FROM zepto_Sales
+GROUP BY  category
+ORDER BY total_revenue DESC;
+
+###Q4. Find all products where MRP is greater than ₹500 and discount is less than 10%.
+select name, mrp,discountPercent  from zepto_sales
+where mrp>500 and discountPercent<10
+order by mrp desc,discountpercent desc;
+
+-- Q5. Identify the top 5 categories offering the highest average discount percentage.
+SELECT category, 
+    ROUND(AVG(discountPercent), 2) AS avg_discount
+FROM 
+    zepto_sales
+GROUP BY 
+    category
+ORDER BY 
+    avg_discount DESC
+LIMIT 5;
+
+##-- Q6. Find the price per gram for products above 100g and sort by best value.
+
+SELECT DISTINCT 
+    name, 
+    weightInGms, 
+    discountedSellingPrice,
+    ROUND(discountedSellingPrice/weightInGms, 2) AS price_per_gram
+FROM zepto_sales
+WHERE weightInGms >= 100
+ORDER BY price_per_gram;
+
+### Q7.Group the products into categories like Low, Medium, Bulk.
+select distinct name, weightingms,
+case WHEN weightInGms < 1000 THEN 'Low'
+WHEN weightInGms < 5000 THEN 'Medium'
+ELSE 'Bulk'
+END AS weight_category
+FROM zepto_sales;
+
+##-- Q8.What is the Total Inventory Weight Per Category |
+select category, 
+      sum(weightingms*availablequantity) as  total_weight
+from zepto_sales
+group by category
+order by total_weight;
+
