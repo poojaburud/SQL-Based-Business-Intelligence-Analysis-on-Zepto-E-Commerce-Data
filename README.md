@@ -1,0 +1,2 @@
+# SQL-Based-Business-Intelligence-Analysis-on-Zepto-E-Commerce-Data
+Zepto E-Commerce Data Analysis (SQL Project) Analyzed real-world retail inventory data using PostgreSQL. Performed data cleaning, exploratory analysis, and business intelligence queries to derive insights on revenue, stock levels, and product performance. Built an end-to-end analytics workflow from raw data to actionable insights.
